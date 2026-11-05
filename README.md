@@ -1,38 +1,35 @@
 # web-message
 
-[![npm version](https://img.shields.io/npm/v/web-message.svg)](https://www.npmjs.com/package/web-message)
-[![npm downloads](https://img.shields.io/npm/dm/web-message.svg)](https://www.npmjs.com/package/web-message)
+[![npm](https://img.shields.io/npm/v/web-message.svg)](https://www.npmjs.com/package/web-message)
+[![License](https://img.shields.io/npm/l/web-message.svg)](https://github.com/xcy960815/web-message)
+[![npm](https://img.shields.io/npm/dm/web-message.svg)](https://github.com/xcy960815/web-message)
 [![CI](https://img.shields.io/badge/CI-passing-brightgreen.svg)](https://github.com/xcy960815/web-message/actions)
-[![license](https://img.shields.io/npm/l/web-message.svg)](https://github.com/xcy960815/web-message/blob/master/LICENSE)
-
-[中文文档](./README.zh-CN.md)
+[![GitHub issues](https://img.shields.io/github/issues/xcy960815/web-message.svg)](https://github.com/xcy960815/web-message/issues)
+[![GitHub stars](https://img.shields.io/github/stars/xcy960815/web-message.svg?style=social&label=Stars)](https://github.com/xcy960815/web-message)
+[![GitHub forks](https://img.shields.io/github/forks/xcy960815/web-message.svg?style=social&label=Fork)](https://github.com/xcy960815/web-message)
 
 - Documentation: [https://xcy960815.github.io/web-message/](https://xcy960815.github.io/web-message/)
 - Online Demo: [https://xcy960815.github.io/web-message/guide/demo](https://xcy960815.github.io/web-message/guide/demo)
+- 中文说明：[README.zh-CN.md](./README.zh-CN.md)
 
-`web-message` is a lightweight browser-side message/toast library with a plain JavaScript usage API.
+`web-message` shows a stack of short messages in the browser.
 
-It does not require your application itself to be written in Vue, but the package uses Vue 3 internally as its rendering runtime. In practice, that means:
-
-- You can call it from plain JavaScript, TypeScript, Vue, React, or other browser-based projects.
-- Your project must have `vue@^3.2.13` available, because it is a runtime peer dependency.
-- It is not intended to run directly in a pure Node.js runtime.
+The public API is plain JavaScript. Rendering uses Vue 3, so the page must provide `vue@^3.2.13`. The call does not have to live in a Vue component. `createMessage()` returns immediately when `window` or `document` is missing.
 
 ## Features
 
 - Four message types: `info`, `success`, `warning`, `error`
 - Three positions: `left`, `center`, `right`
-- Auto-dismiss with configurable duration
-- Hover-to-pause support
+- Auto-dismiss, or `messageDuration: 0` to keep the message up
+- Hover can pause the timer
 - Optional close button
-- Queue management for multiple messages
-- Automatic vertical reflow for mixed-height and multi-line messages
+- Several messages stack and reflow when their heights differ
 - TypeScript definitions included
 
 ## Installation
 
 ```bash
-npm install web-message vue
+npm install web-message vue -S
 ```
 
 ```bash
@@ -40,8 +37,6 @@ pnpm add web-message vue
 ```
 
 ## Quick Start
-
-Import the library and stylesheet:
 
 ```ts
 import { WebMessage } from 'web-message'
@@ -52,38 +47,14 @@ const message = WebMessage.getInstance()
 message.createMessage({
   message: 'Saved successfully',
   messageType: 'success',
-  messageDuration: 2000,
-  messagePosition: 'center',
-  messageHoverStop: true,
-  showClose: true,
 })
 ```
 
-## Using It Outside Vue Apps
-
-Even though the package uses Vue internally, the public API is just JavaScript.
-
-That means you can call it in a non-Vue project as long as:
-
-1. your build tool can bundle `vue`
-2. you import the stylesheet
-3. the code runs in a browser environment
-
-Example in a plain TypeScript or JavaScript web app:
-
-```ts
-import { WebMessage } from 'web-message'
-import 'web-message/style.css'
-
-document.querySelector('#save')?.addEventListener('click', () => {
-  WebMessage.getInstance().createMessage({
-    message: 'Saved',
-    messageType: 'success',
-  })
-})
-```
+The stylesheet is a separate file. Import `web-message/style.css`, or the message has no layout.
 
 ## CDN / UMD Example
+
+Load Vue 3 first. The UMD global is `WebMessage`. The class is a named export, so the constructor is `WebMessage.WebMessage`.
 
 ```html
 <link
@@ -93,7 +64,7 @@ document.querySelector('#save')?.addEventListener('click', () => {
 <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
 <script src="https://unpkg.com/web-message/dist/web-message.umd.min.js"></script>
 <script>
-  const message = window.WebMessage.WebMessage.getInstance()
+  const message = WebMessage.WebMessage.getInstance()
 
   message.createMessage({
     message: 'Hello from UMD',
@@ -110,31 +81,28 @@ Returns the singleton message manager.
 
 ### `createMessage(options)`
 
-Creates a message instance.
-
 ```ts
 import type { MessageOption } from 'web-message'
 ```
 
-| Option             | Type                                          | Default     | Description                                                                                   |
-| ------------------ | --------------------------------------------- | ----------- | --------------------------------------------------------------------------------------------- |
-| `message`          | `string`                                      | `""`        | Message text                                                                                  |
-| `messageType`      | `"info" \| "success" \| "warning" \| "error"` | `"info"`    | Visual message type                                                                           |
-| `messagePosition`  | `"left" \| "center" \| "right"`               | `"center"`  | Horizontal position                                                                           |
-| `messageDuration`  | `number`                                      | `2000`      | Auto-dismiss delay in milliseconds. Use `0` to keep the message visible until manually closed |
-| `messageHoverStop` | `boolean`                                     | `false`     | Pause auto-dismiss while hovering                                                             |
-| `showClose`        | `boolean`                                     | `false`     | Show a close button                                                                           |
-| `mouseenterEvent`  | `EventListener`                               | `undefined` | Callback invoked when the mouse enters the message                                            |
-| `mouseleaveEvent`  | `EventListener`                               | `undefined` | Callback invoked when the mouse leaves the message                                            |
+| Option             | Type                                          | Default    | Description                                                        |
+| ------------------ | --------------------------------------------- | ---------- | ------------------------------------------------------------------ |
+| `message`          | `string`                                      | `""`       | Message text                                                       |
+| `messageType`      | `"info" \| "success" \| "warning" \| "error"` | `"info"`   | Visual type                                                        |
+| `messagePosition`  | `"left" \| "center" \| "right"`               | `"center"` | Horizontal position                                                |
+| `messageDuration`  | `number`                                      | `2000`     | Auto-dismiss delay, in milliseconds. `0` keeps the message visible |
+| `messageHoverStop` | `boolean`                                     | `false`    | Pause the timer while the pointer is over the message              |
+| `showClose`        | `boolean`                                     | `false`    | Show a close button                                                |
+| `mouseenterEvent`  | `EventListener`                               | —          | Called when the pointer enters the message                         |
+| `mouseleaveEvent`  | `EventListener`                               | —          | Called when the pointer leaves the message                         |
 
 ## Notes
 
-- This package is intended for browser usage.
-- It cannot display messages in a pure Node.js runtime because it depends on `window`, `document`, DOM mounting, and browser events.
-- In SSR applications, import is usually fine, but `createMessage()` should only be called on the client side.
-- The stylesheet is shipped separately and should be imported explicitly.
-- Multiple messages with different heights are reflowed automatically.
-- `messageDuration: 0` creates a sticky message that must be closed manually if `showClose` is enabled.
+- `messageDuration: 0` does not start a timer. The close button is the built-in way to remove it, and that button renders only when `showClose` is true.
+- With `messageHoverStop`, entering the message clears the timer. Leaving starts it again for the full duration.
+- Messages stack from the top. A later message sits below the ones still visible, and the stack reflows when heights differ.
+- The leave animation lasts 400ms, then the message is removed.
+- On the server, `createMessage()` returns without touching the DOM.
 
 ## Build Artifacts
 
@@ -144,6 +112,7 @@ The published package currently includes:
 - `dist/web-message.umd.js`: UMD build for script-tag or legacy integration
 - `dist/web-message.umd.min.js`: minified UMD build
 - `dist/web-message.css`: stylesheet
+- `types/web-message.d.ts`: TypeScript declarations
 
 Source maps and CommonJS output are intentionally not published.
 
@@ -158,12 +127,12 @@ pnpm run build
 
 ## Project Structure
 
-- `src/components/web-message.ts`: core message logic and runtime renderer
+- `src/components/web-message.ts`: message logic and renderer
 - `src/components/web-message.css`: component styles
 - `src/index.ts`: library entry
 - `src/App.vue`: local demo playground
-- `rollup.config.js`: Rollup build for library bundles and bundled declarations
-- `vite.config.mts`: Vite config for the demo app
+- `rollup.config.js`: library build
+- `vite.config.mts`: demo app
 
 ## License
 

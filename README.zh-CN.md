@@ -5,29 +5,24 @@
 - 文档地址：[https://xcy960815.github.io/web-message/](https://xcy960815.github.io/web-message/)
 - 在线 Demo：[https://xcy960815.github.io/web-message/guide/demo](https://xcy960815.github.io/web-message/guide/demo)
 
-`web-message` 是一个轻量级的浏览器端消息提示库，对外提供的是普通 JavaScript API。
+`web-message` 在浏览器里显示一组短消息。
 
-它并不要求你的业务项目本身必须使用 Vue 开发，但当前包内部使用了 Vue 3 作为渲染运行时。所以准确地说：
-
-- 你可以在普通 JavaScript、TypeScript、Vue、React，或者其他浏览器项目里调用它
-- 你的项目运行时需要提供 `vue@^3.2.13`，因为这是它的 `peerDependencies`
-- 它不适合在纯 Node.js 运行时里直接执行
+对外是普通 JavaScript API。渲染使用 Vue 3，所以页面要提供 `vue@^3.2.13`。调用本身不必写在 Vue 组件里。没有 `window` 或 `document` 时，`createMessage()` 会直接返回。
 
 ## 功能特性
 
-- 四种消息类型：`info`、`success`、`warning`、`error`
+- 四种类型：`info`、`success`、`warning`、`error`
 - 三种位置：`left`、`center`、`right`
-- 支持自动消失和自定义时长
-- 支持鼠标悬停暂停
-- 支持关闭按钮
-- 支持多条消息队列管理
-- 支持换行消息和不同高度消息的自动重排
+- 可以自动消失，也可以用 `messageDuration: 0` 一直留着
+- 悬停可以暂停计时
+- 可选关闭按钮
+- 多条消息会按高度重新排列
 - 内置 TypeScript 类型声明
 
 ## 安装
 
 ```bash
-npm install web-message vue
+npm install web-message vue -S
 ```
 
 ```bash
@@ -35,8 +30,6 @@ pnpm add web-message vue
 ```
 
 ## 快速开始
-
-先引入库本身和样式文件：
 
 ```ts
 import { WebMessage } from 'web-message'
@@ -47,36 +40,14 @@ const message = WebMessage.getInstance()
 message.createMessage({
   message: '保存成功',
   messageType: 'success',
-  messageDuration: 2000,
-  messagePosition: 'center',
-  messageHoverStop: true,
-  showClose: true,
 })
 ```
 
-## 在非 Vue 项目中使用
-
-虽然内部用了 Vue 3，但对外接口就是普通 JS 调用，所以在非 Vue 项目里也可以使用。前提是：
-
-1. 你的构建工具能够正常打包 `vue`
-2. 你显式引入了样式文件
-3. 代码运行在浏览器环境中
-
-示例：
-
-```ts
-import { WebMessage } from 'web-message'
-import 'web-message/style.css'
-
-document.querySelector('#save')?.addEventListener('click', () => {
-  WebMessage.getInstance().createMessage({
-    message: '保存成功',
-    messageType: 'success',
-  })
-})
-```
+样式是单独的文件。要引入 `web-message/style.css`，否则消息没有布局。
 
 ## CDN / UMD 用法
+
+先加载 Vue 3。UMD 全局名是 `WebMessage`。类是具名导出，所以构造函数是 `WebMessage.WebMessage`。
 
 ```html
 <link
@@ -86,10 +57,10 @@ document.querySelector('#save')?.addEventListener('click', () => {
 <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
 <script src="https://unpkg.com/web-message/dist/web-message.umd.min.js"></script>
 <script>
-  const message = window.WebMessage.WebMessage.getInstance()
+  const message = WebMessage.WebMessage.getInstance()
 
   message.createMessage({
-    message: 'Hello from UMD',
+    message: '来自 UMD',
     messageType: 'info',
   })
 </script>
@@ -103,42 +74,40 @@ document.querySelector('#save')?.addEventListener('click', () => {
 
 ### `createMessage(options)`
 
-创建一条消息。
-
 ```ts
 import type { MessageOption } from 'web-message'
 ```
 
-| 参数               | 类型                                          | 默认值      | 说明                                    |
-| ------------------ | --------------------------------------------- | ----------- | --------------------------------------- |
-| `message`          | `string`                                      | `""`        | 消息文案                                |
-| `messageType`      | `"info" \| "success" \| "warning" \| "error"` | `"info"`    | 消息类型                                |
-| `messagePosition`  | `"left" \| "center" \| "right"`               | `"center"`  | 水平位置                                |
-| `messageDuration`  | `number`                                      | `2000`      | 自动消失时长，单位毫秒。传 `0` 表示常驻 |
-| `messageHoverStop` | `boolean`                                     | `false`     | 鼠标悬停时是否暂停自动消失              |
-| `showClose`        | `boolean`                                     | `false`     | 是否显示关闭按钮                        |
-| `mouseenterEvent`  | `EventListener`                               | `undefined` | 鼠标移入时触发的回调                    |
-| `mouseleaveEvent`  | `EventListener`                               | `undefined` | 鼠标移出时触发的回调                    |
+| 参数               | 类型                                          | 默认值     | 说明                               |
+| ------------------ | --------------------------------------------- | ---------- | ---------------------------------- |
+| `message`          | `string`                                      | `""`       | 消息文字                           |
+| `messageType`      | `"info" \| "success" \| "warning" \| "error"` | `"info"`   | 类型                               |
+| `messagePosition`  | `"left" \| "center" \| "right"`               | `"center"` | 水平位置                           |
+| `messageDuration`  | `number`                                      | `2000`     | 自动关闭的毫秒数。`0` 表示一直显示 |
+| `messageHoverStop` | `boolean`                                     | `false`    | 指针停在消息上时暂停计时           |
+| `showClose`        | `boolean`                                     | `false`    | 显示关闭按钮                       |
+| `mouseenterEvent`  | `EventListener`                               | —          | 指针进入消息时调用                 |
+| `mouseleaveEvent`  | `EventListener`                               | —          | 指针离开消息时调用                 |
 
 ## 使用说明
 
-- 这是一个浏览器端消息提示库，不适用于 Node.js 服务端环境
-- 它依赖 `window`、`document`、DOM 挂载和浏览器事件，因此不能在纯 Node.js 运行时里直接显示消息
-- 如果你在 SSR 项目里使用，`createMessage()` 应该只在客户端执行
-- 样式文件是单独产物，需要手动引入
-- 多条不同高度的消息会自动重排，避免遮挡
-- `messageDuration: 0` 会创建常驻消息，建议同时配合 `showClose: true`
+- `messageDuration: 0` 不会启动计时器。内置关闭方式是关闭按钮，而按钮只在 `showClose` 为 true 时渲染。
+- `messageHoverStop` 为 true 时，指针进入会清掉计时器，离开后按完整时长重新计时。
+- 消息从顶部往下排。后面的消息排在还在显示的消息下面，高度变化时会重新排列。
+- 离场动画是 400ms，然后这条消息被移除。
+- 在服务端，`createMessage()` 不会碰 DOM。
 
 ## 构建产物说明
 
-当前发布包里包含这些产物：
+当前发布包包含：
 
-- `dist/web-message.es.js`：给现代 bundler 用的 ESM 版本
-- `dist/web-message.umd.js`：给 script 标签或传统接入方式用的 UMD 版本
-- `dist/web-message.umd.min.js`：压缩后的 UMD 版本
-- `dist/web-message.css`：样式文件
+- `dist/web-message.es.js`：ESM
+- `dist/web-message.umd.js`：UMD
+- `dist/web-message.umd.min.js`：压缩后的 UMD
+- `dist/web-message.css`：样式
+- `types/web-message.d.ts`：TypeScript 类型声明
 
-源码映射文件和 CommonJS 构建产物都不会进入最终发布包。
+不发布 source map 和 CommonJS。
 
 ## 本地开发
 
@@ -151,12 +120,12 @@ pnpm run build
 
 ## 项目结构
 
-- `src/components/web-message.ts`：核心逻辑与运行时渲染实现
-- `src/components/web-message.css`：消息样式
+- `src/components/web-message.ts`：消息逻辑和渲染
+- `src/components/web-message.css`：样式
 - `src/index.ts`：库入口
-- `src/App.vue`：本地调试用 demo 页面
-- `rollup.config.js`：库构建和类型打包配置
-- `vite.config.mts`：demo 开发配置
+- `src/App.vue`：本地 demo
+- `rollup.config.js`：库构建
+- `vite.config.mts`：demo
 
 ## License
 
