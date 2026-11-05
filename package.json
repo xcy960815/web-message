@@ -1,6 +1,6 @@
 {
   "name": "web-message",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "A lightweight Vue 3 message component library.",
   "main": "dist/web-message.umd.js",
   "module": "dist/web-message.es.js",
